@@ -1,3 +1,16 @@
+// ================= SHOP SETTINGS =================
+// Online payment: fill these in when your UPI details are ready.
+//   UPI_ID   - your UPI ID, for example "ssmall@ybl" (PhonePe) or "ssmall@okaxis" (Google Pay)
+//   UPI_NAME - the name customers see in their payment app
+//   QR_IMAGE - your payment QR code image file, for example "payment-qr.png",
+//              uploaded next to index.html. Leave "" to show "QR code coming soon".
+const UPI_ID = "";
+const UPI_NAME = "SS Silk & Saree Mall";
+const QR_IMAGE = "";
+// Orders arrive within this many days.
+const DELIVERY_DAYS = 7;
+// ================================================
+
 
 const products = [
   {
@@ -285,6 +298,7 @@ function renderBag() {
 function openBag() {
   if (!bagDrawer) return;
   renderBag();
+  if (currentStep === "confirm") showStep("bag");
   bagDrawer.classList.add("open");
   bagDrawer.setAttribute("aria-hidden", "false");
   if (bagOverlay) bagOverlay.classList.add("open");
@@ -322,10 +336,214 @@ if (bagItems) {
   });
 }
 
+// ---------- Checkout ----------
+const bagTitle = document.getElementById("bagTitle");
+const bagBack = document.getElementById("bagBack");
+const bagView = document.getElementById("bagView");
+const checkoutView = document.getElementById("checkoutView");
+const payView = document.getElementById("payView");
+const confirmView = document.getElementById("confirmView");
+const checkoutError = document.getElementById("checkoutError");
+
+let currentStep = "bag";
+let pendingOrder = null;
+
+function bagTotalAmount() {
+  return bag.reduce((sum, line) => {
+    const product = products.find(item => item.id === line.id);
+    return sum + (product ? product.price * line.qty : 0);
+  }, 0);
+}
+
+function showStep(step) {
+  currentStep = step;
+  const views = { bag: bagView, checkout: checkoutView, pay: payView, confirm: confirmView };
+  Object.entries(views).forEach(([name, view]) => {
+    if (view) view.hidden = name !== step;
+  });
+  const titles = { bag: "Your bag", checkout: "Checkout", pay: "Pay online", confirm: "Order placed" };
+  if (bagTitle) bagTitle.textContent = titles[step];
+  if (bagBack) bagBack.hidden = !(step === "checkout" || step === "pay");
+  const drawerBody = document.querySelector("#bagDrawer .bag-view:not([hidden]) .checkout-body, #bagDrawer .bag-view:not([hidden]) .confirm-body");
+  if (drawerBody) drawerBody.scrollTop = 0;
+}
+
+function makeOrderId() {
+  const d = new Date();
+  const datePart = String(d.getFullYear()).slice(2) +
+    String(d.getMonth() + 1).padStart(2, "0") +
+    String(d.getDate()).padStart(2, "0");
+  return "SS" + datePart + Math.floor(1000 + Math.random() * 9000);
+}
+
+function deliveryDateText() {
+  const date = new Date();
+  date.setDate(date.getDate() + DELIVERY_DAYS);
+  return "By " + date.toLocaleDateString("en-IN", {
+    weekday: "short", day: "numeric", month: "short", year: "numeric"
+  });
+}
+
+function readCheckoutForm() {
+  const fields = {
+    name: document.getElementById("coName"),
+    phone: document.getElementById("coPhone"),
+    address: document.getElementById("coAddress"),
+    pin: document.getElementById("coPin")
+  };
+  const values = {};
+  const problems = [];
+  Object.entries(fields).forEach(([key, field]) => {
+    values[key] = field.value.trim();
+    field.classList.remove("invalid");
+  });
+
+  if (values.name.length < 2) { problems.push("your name"); fields.name.classList.add("invalid"); }
+  if (!/^[6-9]\d{9}$/.test(values.phone)) { problems.push("a valid 10-digit mobile number"); fields.phone.classList.add("invalid"); }
+  if (values.address.length < 10) { problems.push("your full address"); fields.address.classList.add("invalid"); }
+  if (!/^[1-9]\d{5}$/.test(values.pin)) { problems.push("a valid 6-digit PIN code"); fields.pin.classList.add("invalid"); }
+
+  const checked = checkoutView.querySelector('input[name="payment"]:checked');
+  values.payment = checked ? checked.value : "cod";
+  return { values, problems };
+}
+
+function upiLink(scheme, order) {
+  const params = new URLSearchParams({
+    pa: UPI_ID,
+    pn: UPI_NAME,
+    am: order.total.toFixed(2),
+    cu: "INR",
+    tn: "Order " + order.id
+  });
+  return scheme + "?" + params.toString();
+}
+
+function setupPayView(order) {
+  document.getElementById("payAmount").textContent = money(order.total);
+
+  const qrImage = document.getElementById("qrImage");
+  const qrPlaceholder = document.getElementById("qrPlaceholder");
+  if (QR_IMAGE) {
+    qrImage.src = QR_IMAGE;
+    qrImage.hidden = false;
+    qrPlaceholder.hidden = true;
+  } else {
+    qrImage.hidden = true;
+    qrPlaceholder.hidden = false;
+  }
+
+  const phonePeBtn = document.getElementById("phonePeBtn");
+  const gPayBtn = document.getElementById("gPayBtn");
+  const upiNote = document.getElementById("upiNote");
+  if (UPI_ID) {
+    phonePeBtn.href = upiLink("phonepe://pay", order);
+    gPayBtn.href = upiLink("tez://upi/pay", order);
+    phonePeBtn.classList.remove("disabled");
+    gPayBtn.classList.remove("disabled");
+    upiNote.textContent = "The app buttons work on your phone. On a computer, scan the QR code instead.";
+  } else {
+    phonePeBtn.href = "#";
+    gPayBtn.href = "#";
+    phonePeBtn.classList.add("disabled");
+    gPayBtn.classList.add("disabled");
+    upiNote.textContent = "Online payment will be available soon. Please go back and choose Cash on Delivery for now.";
+  }
+  document.getElementById("paidBtn").disabled = !(UPI_ID || QR_IMAGE);
+}
+
+function completeOrder(order) {
+  const saved = JSON.parse(localStorage.getItem("ssOrders") || "[]");
+  saved.push(order);
+  localStorage.setItem("ssOrders", JSON.stringify(saved));
+
+  document.getElementById("confirmName").textContent = order.customer.name;
+  document.getElementById("confirmOrderId").textContent = order.id;
+  document.getElementById("confirmTotal").textContent = money(order.total);
+  document.getElementById("confirmDelivery").textContent = order.estimatedDelivery;
+  document.getElementById("confirmPhone").textContent = order.customer.phone;
+
+  const isCod = order.payment === "cod";
+  document.getElementById("confirmPayment").textContent = isCod ? "Cash on Delivery" : "Online (UPI)";
+  document.getElementById("confirmTotalLabel").textContent = isCod ? "Amount to pay on delivery" : "Amount paid";
+  document.getElementById("confirmPayNote").textContent = isCod
+    ? ""
+    : "We will check your payment and confirm your order shortly. ";
+
+  bag = [];
+  saveBag();
+  renderBag();
+  checkoutView.reset();
+  pendingOrder = null;
+  showStep("confirm");
+}
+
 const checkoutBtn = document.getElementById("checkoutBtn");
 if (checkoutBtn) {
   checkoutBtn.addEventListener("click", () => {
-    showToast("Online checkout is coming soon. Please contact us to place your order.");
+    if (bag.length === 0) return;
+    document.getElementById("checkoutTotal").textContent = money(bagTotalAmount());
+    if (checkoutError) checkoutError.textContent = "";
+    showStep("checkout");
+  });
+}
+
+if (checkoutView) {
+  checkoutView.addEventListener("input", event => {
+    event.target.classList.remove("invalid");
+  });
+
+  checkoutView.addEventListener("submit", event => {
+    event.preventDefault();
+    const { values, problems } = readCheckoutForm();
+    if (problems.length) {
+      checkoutError.textContent = "Please enter " + problems.join(", ") + ".";
+      return;
+    }
+    checkoutError.textContent = "";
+
+    const order = {
+      id: makeOrderId(),
+      placedAt: new Date().toISOString(),
+      items: bag.map(line => {
+        const product = products.find(item => item.id === line.id);
+        return { id: line.id, name: product.name, price: product.price, qty: line.qty };
+      }),
+      total: bagTotalAmount(),
+      payment: values.payment,
+      customer: { name: values.name, phone: values.phone, address: values.address, pin: values.pin },
+      estimatedDelivery: deliveryDateText()
+    };
+
+    if (values.payment === "cod") {
+      completeOrder(order);
+    } else {
+      pendingOrder = order;
+      setupPayView(order);
+      showStep("pay");
+    }
+  });
+}
+
+const paidBtn = document.getElementById("paidBtn");
+if (paidBtn) {
+  paidBtn.addEventListener("click", () => {
+    if (pendingOrder) completeOrder(pendingOrder);
+  });
+}
+
+if (bagBack) {
+  bagBack.addEventListener("click", () => {
+    if (currentStep === "pay") showStep("checkout");
+    else showStep("bag");
+  });
+}
+
+const continueShoppingBtn = document.getElementById("continueShoppingBtn");
+if (continueShoppingBtn) {
+  continueShoppingBtn.addEventListener("click", () => {
+    closeBag();
+    showStep("bag");
   });
 }
 
