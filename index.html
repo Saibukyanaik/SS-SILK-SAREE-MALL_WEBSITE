@@ -132,6 +132,7 @@
     .qr-placeholder{color:var(--muted);font-size:13px;letter-spacing:1px;text-transform:uppercase;line-height:1.6;border:1px dashed #d9cbbb;width:100%;height:100%;display:grid;place-items:center;text-align:center}
     .upi-buttons{display:flex;flex-direction:column;gap:10px;margin-top:16px}
     .upi-buttons .btn-outline{margin-left:0}
+    .qr-placeholder[hidden],.qr-box img[hidden]{display:none}
     .upi-btn.disabled{opacity:.45;pointer-events:none}
     .bag-foot .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
 
@@ -293,7 +294,7 @@
           <img id="qrImage" alt="Scan this QR code to pay with any UPI app" hidden>
           <div class="qr-placeholder" id="qrPlaceholder">QR code<br>coming soon</div>
         </div>
-        <p>Scan the QR code with PhonePe, Google Pay or any UPI app.</p>
+        <p>Scan the QR code with PhonePe, Google Pay or any UPI app, and enter the amount shown above.</p>
         <div class="upi-buttons" id="upiButtons">
           <a class="btn upi-btn" id="phonePeBtn" href="#">Pay with PhonePe</a>
           <a class="btn btn-outline upi-btn" id="gPayBtn" href="#">Pay with Google Pay</a>

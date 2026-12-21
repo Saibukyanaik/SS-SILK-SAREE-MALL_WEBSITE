@@ -4,9 +4,9 @@
 //   UPI_NAME - the name customers see in their payment app
 //   QR_IMAGE - your payment QR code image file, for example "payment-qr.png",
 //              uploaded next to index.html. Leave "" to show "QR code coming soon".
-const UPI_ID = "";
-const UPI_NAME = "SS Silk & Saree Mall";
-const QR_IMAGE = "";
+const UPI_ID = "9182042612@ptsbi";
+const UPI_NAME = "Bukya Naik";
+const QR_IMAGE = "payment-qr.png";
 // Orders arrive within this many days.
 const DELIVERY_DAYS = 7;
 // ================================================
