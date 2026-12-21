@@ -7,6 +7,8 @@
 const UPI_ID = "9182042612@ptsbi";
 const UPI_NAME = "Bukya Naik";
 const QR_IMAGE = "payment-qr.png";
+// WhatsApp number that receives orders: country code + number, digits only.
+const WHATSAPP_NUMBER = "919182042612";
 // Orders arrive within this many days.
 const DELIVERY_DAYS = 7;
 // ================================================
@@ -452,6 +454,31 @@ function setupPayView(order) {
   document.getElementById("paidBtn").disabled = !(UPI_ID || QR_IMAGE);
 }
 
+function orderMessage(order) {
+  const lines = [
+    "*New order " + order.id + "*",
+    "",
+    ...order.items.map(item =>
+      "• " + item.name + " x " + item.qty + " = " + money(item.price * item.qty)
+    ),
+    "",
+    "*Total: " + money(order.total) + "*",
+    "Payment: " + (order.payment === "cod" ? "Cash on Delivery" : "Online (UPI) - customer says paid, please verify"),
+    "",
+    "Name: " + order.customer.name,
+    "Mobile: " + order.customer.phone,
+    "Address: " + order.customer.address,
+    "PIN code: " + order.customer.pin,
+    "",
+    "Estimated delivery: " + order.estimatedDelivery
+  ];
+  return lines.join("\n");
+}
+
+function whatsappLink(order) {
+  return "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(orderMessage(order));
+}
+
 function completeOrder(order) {
   const saved = JSON.parse(localStorage.getItem("ssOrders") || "[]");
   saved.push(order);
@@ -469,6 +496,13 @@ function completeOrder(order) {
   document.getElementById("confirmPayNote").textContent = isCod
     ? ""
     : "We will check your payment and confirm your order shortly. ";
+
+  const waLink = whatsappLink(order);
+  const whatsappBtn = document.getElementById("whatsappBtn");
+  if (whatsappBtn) whatsappBtn.href = waLink;
+  // Open WhatsApp with the order ready to send. If the browser blocks
+  // the new tab, the customer can use the button on the confirmation screen.
+  window.open(waLink, "_blank", "noopener");
 
   bag = [];
   saveBag();

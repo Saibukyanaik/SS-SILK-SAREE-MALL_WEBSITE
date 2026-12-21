@@ -125,6 +125,8 @@
     .confirm-details div:last-child{border-bottom:0}
     .confirm-details dt{color:var(--muted)}.confirm-details dd{margin:0;font-weight:600;color:var(--wine-dark);text-align:right}
     .confirm-note{font-size:13px !important}
+    .whatsapp-note{color:var(--ink) !important;font-size:14px !important;margin:4px 0 12px}
+    .whatsapp-btn{width:100%;background:#1f7a4d;border-color:#1f7a4d}.whatsapp-btn:hover{background:#17603c}
     .pay-amount-label{margin:0 !important;font-size:11px !important;letter-spacing:1.5px;text-transform:uppercase}
     .pay-amount{font:600 32px "Playfair Display",serif;color:var(--wine-dark);margin:4px 0 18px}
     .qr-box{width:220px;height:220px;margin:0 auto 6px;border:1px solid #e9dfd2;background:#fff;display:grid;place-items:center;padding:10px}
@@ -319,6 +321,8 @@
           <div><dt id="confirmTotalLabel">Amount to pay on delivery</dt><dd id="confirmTotal"></dd></div>
           <div><dt>Estimated delivery</dt><dd id="confirmDelivery"></dd></div>
         </dl>
+        <p class="whatsapp-note"><strong>Last step:</strong> send your order to us on WhatsApp so we can confirm it.</p>
+        <a class="btn whatsapp-btn" id="whatsappBtn" href="#" target="_blank" rel="noopener">Send order on WhatsApp</a>
         <p class="confirm-note"><span id="confirmPayNote"></span>Your saree will arrive within 1 week. We will call you on <span id="confirmPhone"></span> before delivery.</p>
       </div>
       <div class="bag-foot">
