@@ -8,7 +8,7 @@ const UPI_ID = "9182042612@ptsbi";
 const UPI_NAME = "Bukya Naik";
 const QR_IMAGE = "payment-qr.png";
 // WhatsApp number that receives orders: country code + number, digits only.
-const WHATSAPP_NUMBER = "919182042612";
+const WHATSAPP_NUMBER = "918367210747";
 // Orders arrive within this many days.
 const DELIVERY_DAYS = 7;
 // ================================================
