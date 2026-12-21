@@ -76,6 +76,31 @@
     .signout-btn:hover{background:var(--wine);color:white}
     html.unlocked .signout-btn{display:inline-block}
 
+    /* ---------- Shopping bag drawer ---------- */
+    .bag-overlay{position:fixed;inset:0;background:#1c0d1066;opacity:0;pointer-events:none;transition:opacity .3s;z-index:60}
+    .bag-overlay.open{opacity:1;pointer-events:auto}
+    .bag-drawer{position:fixed;top:0;right:0;height:100%;width:min(420px,100%);background:#fbf8f2;z-index:61;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .35s ease;box-shadow:-12px 0 40px #3b101b26}
+    .bag-drawer.open{transform:none}
+    .bag-head{display:flex;justify-content:space-between;align-items:center;padding:22px 24px;border-bottom:1px solid #e9dfd2}
+    .bag-head h2{margin:0;font-size:24px;color:var(--wine-dark)}
+    .bag-close{border:0;background:none;font-size:26px;color:var(--wine);line-height:1}
+    .bag-items{flex:1;overflow:auto;padding:8px 24px}
+    .bag-empty{text-align:center;color:var(--muted);padding:60px 10px;font-size:14px;line-height:1.8}
+    .bag-item{display:grid;grid-template-columns:78px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid #eee4d8}
+    .bag-item img{width:78px;height:98px;object-fit:cover;object-position:center 18%;background:#e5d9ca}
+    .bag-item h3{font-size:16px;margin:0 0 4px}.bag-item small{color:var(--muted);font-size:11px}
+    .bag-item-row{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+    .qty{display:flex;align-items:center;border:1px solid #d9cbbb}
+    .qty button{border:0;background:none;width:28px;height:28px;color:var(--wine);font-size:15px}
+    .qty span{min-width:24px;text-align:center;font-size:13px}
+    .bag-remove{border:0;background:none;color:var(--muted);font-size:11px;text-decoration:underline;padding:0;margin-top:8px}
+    .bag-price{font-weight:700;color:var(--wine)}
+    .bag-foot{border-top:1px solid #e9dfd2;padding:20px 24px}
+    .bag-total{display:flex;justify-content:space-between;font-size:15px;margin-bottom:6px}.bag-total strong{color:var(--wine)}
+    .bag-foot p{font-size:11px;color:var(--muted);margin:0 0 14px}
+    .bag-foot .btn{width:100%}
+    body.bag-open{overflow:hidden}
+
     @media(max-width:900px){.links{gap:14px}.hero{grid-template-columns:1fr 1fr}.hero-copy{padding:55px 30px}.categories,.products{grid-template-columns:repeat(2,1fr)}.product-img{height:360px}.story{gap:30px}}
     @media(max-width:650px){.nav{padding:12px 18px}.menu-toggle{display:block}.links{display:none;position:absolute;top:82px;left:0;right:0;background:#fbf8f2;padding:22px;flex-direction:column;border-bottom:1px solid #e9dfd2}.links.open{display:flex}.hero{grid-template-columns:1fr}.hero-copy{padding:60px 26px}.hero-photo{min-height:430px}.trust-strip{gap:15px}.trust-strip div{font-size:9px}.trust-strip strong{font-size:13px}section{padding:60px 18px}.categories{gap:10px}.category{height:230px}.category-label{left:13px;bottom:14px}.category-label h3{font-size:20px}.shop-inner{padding:0 18px}.shop-toolbar{align-items:flex-start;flex-direction:column}.search{width:100%}.products{gap:11px}.product-img{height:240px}.product-info{padding:12px}.product-info h3{font-size:16px}.price-row{align-items:flex-start;gap:8px;flex-direction:column}.story{grid-template-columns:1fr}.story-image{height:340px}.story-copy h2{font-size:35px}.newsletter h2{font-size:29px}.footer-inner{flex-direction:column}.auth-card{padding:30px 22px}}
   </style>
@@ -108,7 +133,7 @@
       </div>
       <div class="nav-actions">
         <button class="icon-btn" id="searchFocus" aria-label="Search">⌕</button>
-        <button class="icon-btn" aria-label="Shopping bag">♧<span class="cart-count" id="cartCount">0</span></button>
+        <button class="icon-btn" id="bagBtn" aria-label="Shopping bag">♧<span class="cart-count" id="cartCount">0</span></button>
         <button class="signout-btn" id="signOutBtn" type="button">Sign out</button>
         <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Open menu">☰</button>
       </div>
@@ -174,6 +199,21 @@
   </main>
   <footer><div class="footer-inner"><div><div class="brand-name" style="color:#f2dfc9">SS SILK & SAREE MALL</div><p>Draped in tradition, designed for elegance.</p></div><div class="footer-links"><a href="#collections">Collections</a><a href="#shop">Shop</a><a href="#story">Our story</a><a href="#contact">Contact</a></div><p>© <span id="year"></span> SS Silk & Saree Mall. All rights reserved.</p></div></footer>
   <div class="toast" id="toast" role="status"></div>
+
+  <!-- ================= SHOPPING BAG ================= -->
+  <div class="bag-overlay" id="bagOverlay"></div>
+  <aside class="bag-drawer" id="bagDrawer" aria-label="Shopping bag" aria-hidden="true">
+    <div class="bag-head">
+      <h2>Your bag</h2>
+      <button class="bag-close" id="bagClose" type="button" aria-label="Close bag">&times;</button>
+    </div>
+    <div class="bag-items" id="bagItems"></div>
+    <div class="bag-foot" id="bagFoot">
+      <div class="bag-total"><span>Subtotal</span><strong id="bagTotal">₹0</strong></div>
+      <p>Shipping and taxes are worked out at checkout.</p>
+      <button class="btn" id="checkoutBtn" type="button">Checkout</button>
+    </div>
+  </aside>
 
   <script src="script.js"></script>
   <script>
